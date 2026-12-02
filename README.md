@@ -1,6 +1,6 @@
 # Excess Bed-Days Dashboard: EMR Analytics
 
-> Synthetic-EMR patient flow dashboard (SQL, Python, Tableau) measuring how much longer patients stay than peers with similar conditions.
+A plain average length of stay cannot say whether a patient's hospital stay is longer than expected for patients like them. This project answers that question with a method and then tests the method. Using 2,182 **synthetic** hospital stays (Synthea patients, re-labelled with Australian terms across 10 fictional hospitals), I compute an **expected length of stay** from each stay's peers (same diagnosis group and age band), an **observed/expected ratio** and **excess bed-days** in SQL and Python, show them on a Tableau Public dashboard, and check by planting a known excess in one hospital how big a problem the index can actually detect. It is a demonstration of a method on fictional data and says nothing about real hospitals. One-page summary: [`docs/one_page_summary.md`](docs/one_page_summary.md).
 
 **Live dashboard:** [Tableau Public](https://public.tableau.com/app/profile/dreshti.kandpal/viz/ExcessBed-DaysDashboardsyntheticdata/Dashboard1)
 
@@ -18,7 +18,7 @@ An average length of stay hides a lot: a cardiac ward may stay longer simply bec
 
 ## Key results (synthetic data, so a demonstration, not findings)
 - **2,182 stays** (2021 onward), 10 fictional hospitals. No hospital exceeds the flag line (highest O/E 1.15, flag at 1.18), as expected when assignment is random.
-- **Detection power:** a hospital-wide excess needs roughly **+28%** to be caught reliably; an excess confined to one diagnosis group is almost never caught at hospital level (3% at +40%). So "no flag" does not mean "no problem".
+- **Detection power:** a hospital-wide excess needs roughly **+25 to 30%** to be caught reliably (+20% was caught in 48% of simulations, +30% in 88%); an excess confined to one diagnosis group is almost never caught at hospital level (3% at +40%). So "no flag" does not mean "no problem".
 - **Readmissions:** about 9.6% overall, 86% of them in cancer (likely planned treatment cycles). No consistent link between stay length and readmission.
 
 ## The dashboard
@@ -67,26 +67,33 @@ Details in [`docs/metric_definitions.md`](docs/metric_definitions.md) and [`docs
 | `tableau/` | Dashboard screenshot and link |
 | `docs/` | Clinical context, metric definitions, ethics, teaching guide, build plan |
 
-## How to reproduce
-Requires Python 3.10+ and Java (for Synthea).
+## How to run
+**Quick check (about 1 minute, no Java, no Synthea).** The small processed tables are committed, so you can re-run the sensitivity analysis on them:
 ```bash
 pip install -r requirements.txt
-cp .env.example .env
+python src/sensitivity_checks.py     # recomputes every hospital's O/E from data/processed/stay_level.csv and checks the base case matches hospital_summary.csv
 ```
-1. Generate synthetic data (seed 42, 8,000 patients; the Synthea jar is downloaded from its GitHub releases):
+
+**Full rebuild from raw synthetic data.** Needs Python 3.10+ and Java (for Synthea).
+```bash
+pip install -r requirements.txt
+cp .env.example .env                 # only local paths; this project needs no API keys
+```
+1. Generate synthetic data (seed 42, 8,000 patients; download the Synthea jar from its GitHub releases):
 ```bash
 java -jar synthea-with-dependencies.jar -s 42 -p 8000 --exporter.csv.export=true --exporter.fhir.export=false --exporter.csv.included_files=patients.csv,encounters.csv,conditions.csv,organizations.csv,providers.csv --exporter.baseDirectory=./synthea_out
 ```
-2. Copy the five CSVs from `synthea_out/csv/` into `data/raw/`.
-3. Run the pipeline:
+2. Copy the five CSVs from `synthea_out/csv/` into `data/raw/` (raw data is not committed).
+3. Run the pipeline (about 10 seconds):
 ```bash
 python src/australianise.py
 python src/run_sql.py sql/01_expected_los.sql
 python src/run_sql.py sql/02_readmissions.sql
-python src/export_tables.py
-python src/planted_excess_test.py
+python src/export_tables.py          # writes data/processed/*.csv and runs sanity checks
+python src/planted_excess_test.py    # the planted-excess self-test
+python src/sensitivity_checks.py
 ```
-Note: the Synthea jar is the latest release, so exact numbers may differ from the published dashboard if Synthea changes.
+Checked on a fresh clone on 3 December 2026: steps 3 reproduced every committed table (one cell differs only in the sign of a zero, `-0.0` against `0.0`). Synthea's latest release is used, so exact numbers could differ from the published dashboard if Synthea changes.
 
 ## Licence
 MIT, see [LICENSE](LICENSE).
