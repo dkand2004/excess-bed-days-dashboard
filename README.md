@@ -13,6 +13,12 @@ A dashboard built on fictional data, and a test of whether its method can actual
 
 *Click the image to open the live dashboard.*
 
+## Why I built this
+As a student nurse who has used a hospital electronic medical record, I noticed that it shows how long a patient has stayed but not whether that is long for their condition. This project is my attempt to explore that gap. I had three aims:
+1. **Practise the whole workflow of health data analytics** (from raw records to a published dashboard) in SQL, Python and Tableau, using fictional data so that no real patient is ever at risk.
+2. **Find out whether a simple benchmarking method can be trusted,** by testing it, not just displaying it.
+3. **Design a dashboard a busy clinician could read on one screen,** with few controls and one accent colour, because dense clinical screens full of tabs, buttons and colour codes are hard to use.
+
 ## In plain words
 Hospitals keep track of how long patients stay. But an average length of stay can mislead: a cardiac ward may stay longer simply because its patients are sicker. A fairer question is **"is this stay longer than expected for patients like this one?"**
 

@@ -7,6 +7,9 @@ A hospital's *average* length of stay cannot say whether a stay is longer than e
 
 From the author's experience as a student nurse, the Queensland ieMR shows an individual patient's length of stay and an estimated date of discharge, but not whether the stay is longer than expected for the condition. That gap is what this project explores. (This is the author's observation, not a published finding.)
 
+## Why I did it
+To practise health data analytics end to end on fictional data, to test whether a simple benchmarking method can be trusted (not just displayed), and to design a dashboard a busy clinician could read on one screen.
+
 ## What I built
 - **8,000 synthetic patients** (Synthea, seed 42), re-labelled with Australian terms and assigned to **10 fictional hospitals**; 2,182 stays from 2021 onward.
 - For every stay, an **expected length of stay** from its peers (same diagnosis group and age band, leave-one-out mean) and an **O/E ratio** (observed / expected); hospital O/E = total observed days / total expected days.
